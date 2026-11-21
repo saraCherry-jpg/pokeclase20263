@@ -11,6 +11,7 @@ Con el backend real primero se inicia sesión (token + Id del usuario).
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
+import 'package:pokeclase20263/providers/poke_api_provider.dart' as app;
 
 import 'config/backend_config.dart';
 import 'providers/poke_api_provider.dart';
@@ -36,7 +37,17 @@ class BatallaScreen extends StatelessWidget {
   const BatallaScreen({super.key, this.realBackend = useRealBackend});
 
   @override
-  Widget build(BuildContext context) => realBackend
-      ? LoginScreen(auth: AuthService(baseUrl: backendBaseUrl))
-      : const SelectPokemonScreen(userId: currentUserId);
+  Widget build(BuildContext context) {
+    if (!realBackend) return const SelectPokemonScreen(userId: currentUserId);
+
+    // Usa la sesión del login de la app general. Si no hay, pide iniciar sesión aquí.
+    final token = context.read<app.AuthProvider>().token;
+    final userId = token == null ? null : AuthService.userIdFromToken(token);
+    if (token == null || userId == null) {
+      return LoginScreen(auth: AuthService(baseUrl: backendBaseUrl));
+    }
+    final backend = context.read<BattleBackend>();
+    if (backend is ApiBattleBackend) backend.token = token;
+    return SelectPokemonScreen(userId: userId);
+  }
 }

@@ -40,7 +40,7 @@ class SnapPokemonCatalog {
   }
 
   static Future<SnapPokemon> _fetchPokemon(http.Client client, int id) async {
-    final uri = Uri.http('pokeapi.co', '/api/v2/pokemon/$id');
+    final uri = Uri.https('pokeapi.co', '/api/v2/pokemon/$id');
     final response = await client.get(uri).timeout(const Duration(seconds: 10));
     if (response.statusCode != 200) {
       throw HttpException('Pokepi respondio  ${response.statusCode} al solucionar ID $id');
