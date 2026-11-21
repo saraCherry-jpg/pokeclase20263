@@ -9,11 +9,16 @@ import 'package:pokeclase20263/providers/poke_api_provider.dart';
 import 'package:pokeclase20263/screens/dashboard_screen.dart';
 
 import 'package:pokeclase20263/screens/auth_screen.dart';
+import 'package:pokeclase20263/snap/game/gallery/gallery_repository.dart';
 import 'package:provider/provider.dart';
 
 final appNavigatorKey = GlobalKey<NavigatorState>();
 
-void main() => runApp(const AppState());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await GalleryRepository.instance.init(); //álbum de fotos del minijuego Snap
+  runApp(const AppState());
+}
 
 class AppState extends StatelessWidget{
   const AppState({super.key});

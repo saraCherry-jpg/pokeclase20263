@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:pokeclase20263/screens/pokemon_center_screen.dart';
 import 'package:pokeclase20263/minijuegos/batalla/batalla_screen.dart';
 import 'package:pokeclase20263/screens/tamagotchi_screen.dart';
+import 'package:pokeclase20263/snap/game/gallery/gallery_view.dart';
+import 'package:pokeclase20263/snap/views/snap_screen.dart';
 import 'package:pokeclase20263/widgets/menu_card.dart';
 
 
@@ -115,7 +117,29 @@ class MinijuegoScreen extends StatelessWidget {
                   MaterialPageRoute(builder: (_) => const PokemonCenterScreen())),
               ),
 
+              const SizedBox(height: 16),
+              MenuCard(
+                horizontal: true,
+                icono: Icons.camera,
+                titulo: 'Snap',
+                subtitulo: 'Toma fotos de pokemon salvajes',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => SnapScreen())
+                )
+              ),
 
+              const SizedBox(height: 16),
+              MenuCard(
+                horizontal: true,
+                icono: Icons.photo_album,
+                titulo: 'Album',
+                subtitulo: 'Las fotografias que has tomado',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => GalleryView())
+                )
+              ),
 
             ],
           ),
