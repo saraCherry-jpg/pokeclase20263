@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokeclase20263/widgets/portrait_frame.dart';
 import 'package:pokeclase20263/screens/pokemon_trade_screen.dart';
 import 'package:pokeclase20263/screens/pokemon_selection_screen.dart';
 import 'package:pokeclase20263/services/center_api.dart';
@@ -211,7 +212,10 @@ class _BackendCenterScreenState extends State<BackendCenterScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) =>
+      PortraitFrame(child: Builder(builder: _buildPantalla)); //marco vertical en pantallas anchas
+
+  Widget _buildPantalla(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(
         widget.trades

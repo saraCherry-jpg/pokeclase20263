@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokeclase20263/widgets/portrait_frame.dart';
 import 'package:pokeclase20263/services/center_api.dart';
 import 'package:pokeclase20263/models/trade_request.dart';
 import 'package:pokeclase20263/widgets/menu_button.dart';
@@ -256,7 +257,10 @@ class _PokemonTradeScreenState extends State<PokemonTradeScreen> {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      PortraitFrame(child: Builder(builder: _buildPantalla)); //marco vertical en pantallas anchas
+
+  Widget _buildPantalla(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
 

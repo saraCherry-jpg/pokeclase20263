@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:pokeclase20263/widgets/portrait_frame.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:pokeclase20263/widgets/menu_button.dart';
@@ -199,7 +200,10 @@ class _ChanseyScreenState extends State<ChanseyScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      PortraitFrame(child: Builder(builder: _buildPantalla)); //marco vertical en pantallas anchas
+
+  Widget _buildPantalla(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final eggSize = (screenWidth * 0.32).clamp(110.0, 155.0).toDouble();

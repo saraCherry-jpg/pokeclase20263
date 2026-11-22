@@ -3,6 +3,7 @@ import 'package:pokeclase20263/services/center_api.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:pokeclase20263/widgets/portrait_frame.dart';
 import 'package:pokeclase20263/widgets/menu_button.dart';
 import 'package:pokeclase20263/widgets/pokeball_painter.dart';
 import 'package:pokeclase20263/widgets/responsive_panel.dart';
@@ -281,7 +282,10 @@ class _HealingMachineScreenState extends State<HealingMachineScreen> {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      PortraitFrame(child: Builder(builder: _buildPantalla)); //marco vertical en pantallas anchas
+
+  Widget _buildPantalla(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
     return Scaffold(
