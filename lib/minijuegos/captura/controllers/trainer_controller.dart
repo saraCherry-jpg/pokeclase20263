@@ -25,7 +25,11 @@ class CapturedPokemon {
 /// Vive mientras la app esté abierta: salir del mapa y volver a entrar
 /// conserva las bolas y las capturas.
 class TrainerController extends ChangeNotifier {
-  TrainerController({Map<PokeBallType, int>? startingBag, this._berries = 0})
+  TrainerController({
+    Map<PokeBallType, int>? startingBag,
+    this._berries = 0,
+    this.onCapture,
+  })
     : _bag = {
         for (final type in PokeBallType.values) type: 0,
         ...(startingBag ?? const {PokeBallType.poke: 5}),
@@ -33,6 +37,10 @@ class TrainerController extends ChangeNotifier {
 
   final Map<PokeBallType, int> _bag;
   int _berries;
+
+  /// Se llama con cada captura nueva (la app la guarda en la colección del
+  /// usuario en el backend). En los tests se deja en null.
+  final void Function(CapturedPokemon captura)? onCapture;
   bool _berrySelected = false;
   final List<CapturedPokemon> _captured = [];
   PokeBallType _selected = PokeBallType.poke;
@@ -153,7 +161,9 @@ class TrainerController extends ChangeNotifier {
     PokeBallType ball, {
     bool shiny = false,
   }) {
-    _captured.add(CapturedPokemon(pokemon: pokemon, ball: ball, shiny: shiny));
+    final captura = CapturedPokemon(pokemon: pokemon, ball: ball, shiny: shiny);
+    _captured.add(captura);
     notifyListeners();
+    onCapture?.call(captura);
   }
 }

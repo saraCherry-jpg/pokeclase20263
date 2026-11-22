@@ -19,6 +19,7 @@ import 'package:provider/provider.dart';
 
 //los demas importados en el archivo de es intanciados de otros archivos...
 import 'package:pokeclase20263/screens/auth_screen.dart';
+import 'package:pokeclase20263/screens/capturados_screen.dart';
 import 'package:pokeclase20263/screens/pokemon_center_screen.dart';
 import 'package:pokeclase20263/screens/generation_list_screen.dart';
 import 'package:pokeclase20263/screens/minijuego_screen.dart';
@@ -116,13 +117,7 @@ class DashboardScreen extends StatelessWidget {
                         icono: Icons.catching_pokemon,
                         titulo: 'Capturados',
                         subtitulo: 'Tu Colección',
-                        onTap: () => _ir(
-                          context,
-                          const ProximamenteScreen( //Instancia de la clase proximemente en Widgets
-                            titulo: 'Capturados',
-                            icono: Icons.catching_pokemon
-                          ),
-                        ),
+                        onTap: () => _ir(context, const CapturadosScreen()), //Colección del usuario (backend)
                       ),
 
 

@@ -14,8 +14,9 @@ Todo lo que se crea aquí vive mientras la pantalla está abierta: al salir de
 Captura, la bolsa y los Pokémon capturados se reinician.
  */
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:pokeclase20263/services/center_api.dart';
 import 'package:provider/provider.dart';
 
 import 'controllers/field_controller.dart';
@@ -107,6 +108,24 @@ class _CapturaScreenState extends State<CapturaScreen> {
     _sound = widget.soundService ?? _sonidoDeLaApp;
   }
 
+  /// Guarda la captura en la colección del usuario (backend del equipo).
+  /// Si falla (sin internet, sesión vencida) se avisa sin cortar el juego.
+  Future<void> _guardarEnColeccion(CapturedPokemon captura) async {
+    try {
+      await CenterApi.instance.addToCollection(
+        captura.pokemon.id,
+        nombre: captura.pokemon.name,
+      );
+    } catch (e) {
+      debugPrint('Captura: no se pudo guardar en la colección: $e');
+      final ctx = _juegoKey.currentContext;
+      if (ctx == null || !ctx.mounted) return;
+      ScaffoldMessenger.maybeOf(ctx)?.showSnackBar(
+        SnackBar(content: Text('No se pudo guardar a ${captura.pokemon.name} en tu colección')),
+      );
+    }
+  }
+
   @override
   void dispose() {
     // Se cierra el cliente HTTP: corta las descargas que sigan pendientes.
@@ -126,7 +145,12 @@ class _CapturaScreenState extends State<CapturaScreen> {
         Provider<SceneRenderer>.value(value: _sceneRenderer),
         Provider<SoundService>.value(value: _sound),
         // Bolsa de Poké Balls y capturados (se reinician al salir).
-        ChangeNotifierProvider(create: (_) => TrainerController()),
+        // Con sesión iniciada, cada captura se guarda en "Capturados".
+        ChangeNotifierProvider(
+          create: (_) => TrainerController(
+            onCapture: CenterApi.instance.token == null ? null : _guardarEnColeccion,
+          ),
+        ),
         // Encuentros (igual que en el 2D original), por partida: al salir
         // se cierran sus streams.
         ChangeNotifierProvider(

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+// Lector del Id de usuario dentro del JWT (lo escribió el equipo de Batalla)
+import 'package:pokeclase20263/minijuegos/batalla/services/auth_service.dart';
 
 class ApiException implements Exception {
   final int status;
@@ -112,6 +114,20 @@ class CenterApi {
     '/api/me/pokemon',
     query: availableOnly ? {'available': 'true'} : null,
   ) as List).map((e) => Map<String, dynamic>.from(e)).toList();
+  /// Id del usuario (AspNetUsers.Id) sacado del token del login.
+  String? get userId => token == null ? null : AuthService.userIdFromToken(token!);
+
+  /// Guarda un Pokémon en la colección del usuario (lo usa el minijuego Captura).
+  Future<void> addToCollection(int idPokemon, {String? nombre}) async {
+    final id = userId;
+    if (id == null) throw const ApiException(401, 'Inicia sesión para guardar tus capturas.');
+    await request('/api/PokemonUser', method: 'POST', body: {
+      'idUsuario': id,
+      'idPokemon': idPokemon,
+      if (nombre != null) 'nombre': nombre,
+    });
+  }
+
   Future<List<Map<String, dynamic>>> trades() async =>
       (await request('/api/me/trades') as List)
           .map((e) => Map<String, dynamic>.from(e))
