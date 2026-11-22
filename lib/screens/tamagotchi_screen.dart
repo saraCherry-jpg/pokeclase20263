@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart';
 import 'package:pokeclase20263/models/tamagotchi_response.dart';
 import 'package:pokeclase20263/providers/poke_api_provider.dart';
+import 'package:pokeclase20263/services/center_api.dart';
 import 'package:provider/provider.dart';
 
 
@@ -32,7 +33,8 @@ class  _TamagotchiScreenState extends State<TamagotchiScreen> {
 
   static const int _idPokemonUserPruebas = 12;
   final AudioPlayer _audioPlayer = AudioPlayer(); //para audio o effecto de sonidos
-  late Future<TamagotchiResponse> _tamagotchiFuture; //peticiones del usuario
+  late Future<TamagotchiResponse?> _tamagotchiFuture; //peticiones del usuario (null = no tiene)
+  bool _mostrarAdopcion = false; //true cuando el Tamagotchi murió y quiere adoptar otro
 
   @override
   void initState(){
@@ -55,13 +57,18 @@ class  _TamagotchiScreenState extends State<TamagotchiScreen> {
     final provider = context.read<PokeApiProvider>();
 
     setState(() {
+      _mostrarAdopcion = false;
       _tamagotchiFuture = provider.getTamagotchi(token).then((response){
+        if (response.statusCode != 200) {
+          throw Exception('No se pudo cargar tu Tamagotchi (${response.statusCode})');
+        }
         final lista = TamagotchiResponse.listFromJson(response.body);
+        if (lista.isEmpty) return null; //sin Tamagotchi: se muestra la vista para adoptar
 
-        //para la prueba, tomamos el primero que exista
-        return lista.first;
+        //primero el que siga vivo; si no hay, el más reciente
+        return lista.firstWhere((t) => t.vivo, orElse: () => lista.last);
       });
-      
+
     });
   }
 
@@ -102,7 +109,7 @@ class  _TamagotchiScreenState extends State<TamagotchiScreen> {
     return Scaffold(
       backgroundColor: ColorScheme.surface,
       appBar: AppBar(title: const Text('Mi Tamagotchi')),
-      body: FutureBuilder<TamagotchiResponse>(
+      body: FutureBuilder<TamagotchiResponse?>(
         future: _tamagotchiFuture,
         builder: (context, snapshot) {
 
@@ -111,17 +118,30 @@ class  _TamagotchiScreenState extends State<TamagotchiScreen> {
             return const Center(child: CircularProgressIndicator());
 
           }else if(snapshot.hasError){
-            return Center(child: Text('Error: ${snapshot.error}'));
-        
-          }else if(!snapshot.hasData){
-            return const Center(child: Text('No hay pokemon por criar'));
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('${snapshot.error}'.replaceFirst('Exception: ', '')),
+                  const SizedBox(height: 12),
+                  ElevatedButton(onPressed: _cargarTamagotchi, child: const Text('Reintentar')),
+                ],
+              ),
+            );
+
+          }else if(!snapshot.hasData || _mostrarAdopcion){
+            //Aún no tiene Tamagotchi (o el suyo murió): elige uno de su colección
+            return _AdoptarView(onAdoptado: _cargarTamagotchi);
           }
 
           final t = snapshot.data!;
 
           //estado de vivo o muerto del pokemon
           if(!t.vivo){
-            return _TamagotchiMuertoView(onVolver: _cargarTamagotchi);
+            return _TamagotchiMuertoView(
+              onVolver: _cargarTamagotchi,
+              onAdoptarOtro: () => setState(() => _mostrarAdopcion = true),
+            );
 
             //NOTA: LLama una CLASE PRIV.
           }
@@ -299,9 +319,10 @@ class _BotonActividad extends StatelessWidget {
 // __________________________ Nueva Clase (privado): Tamagotchi murió __________________
 class _TamagotchiMuertoView extends StatelessWidget {
   final VoidCallback onVolver;
-  
+  final VoidCallback onAdoptarOtro;
+
   //constructor
-  const _TamagotchiMuertoView({required this.onVolver});
+  const _TamagotchiMuertoView({required this.onVolver, required this.onAdoptarOtro});
 
   @override
   Widget build(BuildContext context) {
@@ -313,11 +334,140 @@ class _TamagotchiMuertoView extends StatelessWidget {
           const SizedBox(height: 12),
           const Text('Tu Pokemon dejo de continuar...'),
           const SizedBox(height: 16),
-          ElevatedButton(onPressed: onVolver, child: const Text('volver a intentar'))
+          ElevatedButton(onPressed: onVolver, child: const Text('volver a intentar')),
+          const SizedBox(height: 8),
+          ElevatedButton(onPressed: onAdoptarOtro, child: const Text('Adoptar otro Pokémon'))
 
         ],
       ),
     );
+  }
+}
+
+
+// __________________________ Nueva Clase (privada): adoptar un Pokémon __________________
+// Lista los Pokémon de la colección del usuario (los atrapados en Captura) que
+// todavía no están en crianza ni en un intercambio, y adopta el elegido.
+class _AdoptarView extends StatefulWidget {
+  final VoidCallback onAdoptado;
+
+  const _AdoptarView({required this.onAdoptado});
+
+  @override
+  State<_AdoptarView> createState() => _AdoptarViewState();
+}
+
+class _AdoptarViewState extends State<_AdoptarView> {
+  late Future<List<Map<String, dynamic>>> _candidatos;
+  int? _adoptando; //id del PokemonUser que se está adoptando
+
+  @override
+  void initState() {
+    super.initState();
+    _cargar();
+  }
+
+  void _cargar() {
+    setState(() {
+      _candidatos = CenterApi.instance.pokemon().then((lista) => lista
+          .where((p) => p['crianza'] == null && p['reserved'] != true)
+          .toList());
+    });
+  }
+
+  Future<void> _adoptar(Map<String, dynamic> p) async {
+    final id = p['id'] as int;
+    final token = context.read<AuthProvider>().token ?? '';
+    final provider = context.read<PokeApiProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _adoptando = id);
+    try {
+      //el backend solo deja adoptar Pokémon con vida/estado registrado
+      if (p['estado'] == null) {
+        await CenterApi.instance.createEstado(id, p['idPokemon'] as int);
+      }
+      final response = await provider.adoptarTamagotchi(id, token);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        widget.onAdoptado();
+        return;
+      }
+      messenger.showSnackBar(SnackBar(content: Text('No se pudo adoptar: ${response.body}')));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('No se pudo adoptar: $e')));
+    }
+    if (mounted) setState(() => _adoptando = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _candidatos,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('${snapshot.error}'),
+                const SizedBox(height: 12),
+                ElevatedButton(onPressed: _cargar, child: const Text('Reintentar')),
+              ],
+            ),
+          );
+        }
+        final lista = snapshot.data!;
+        if (lista.isEmpty) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(32),
+              child: Text(
+                'No tienes Pokémon para adoptar.\nAtrapa uno en Minijuegos > Captura y vuelve aquí.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          );
+        }
+        return ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text(
+              'Elige un Pokémon para criar',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colores.primary),
+            ),
+            const SizedBox(height: 12),
+            for (final p in lista)
+              Card(
+                child: ListTile(
+                  leading: Image.network(
+                    'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p['idPokemon']}.png',
+                    width: 56,
+                    errorBuilder: (_, _, _) => const Icon(Icons.catching_pokemon),
+                  ),
+                  title: Text(_nombre(p)),
+                  subtitle: Text(p['estado'] == null ? '#${p['idPokemon']}' : 'Vida ${p['vidaActual']}/${p['vidaTotal']} · ${p['estado']}'),
+                  trailing: _adoptando == p['id']
+                      ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
+                      : ElevatedButton(
+                          onPressed: _adoptando == null ? () => _adoptar(p) : null,
+                          child: const Text('Adoptar'),
+                        ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  static String _nombre(Map<String, dynamic> p) {
+    final n = (p['nombre'] as String?)?.trim();
+    if (n == null || n.isEmpty) return 'Pokémon #${p['idPokemon']}';
+    return n[0].toUpperCase() + n.substring(1);
   }
 }
 

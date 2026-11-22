@@ -66,18 +66,45 @@ void main() {
     expect(find.text('Ir a Captura'), findsOneWidget);
   });
 
-  test('addToCollection manda el Id del usuario del token', () async {
-    late Map<String, dynamic> cuerpo;
+  test('addToCollection guarda el Pokémon del usuario y crea su estado', () async {
+    late Map<String, dynamic> pokemonUser;
+    late Map<String, dynamic> estado;
     final api = _api((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/PokemonUser');
-      cuerpo = jsonDecode(request.body) as Map<String, dynamic>;
-      return _json({'id': 9}, 201);
+      switch (request.url.path) {
+        case '/api/PokemonUser':
+          pokemonUser = jsonDecode(request.body) as Map<String, dynamic>;
+          return _json({'id': 9}, 201);
+        case '/api/v2/pokemon/25': // PokeAPI
+          return _json({
+            'stats': [
+              {'base_stat': 35, 'stat': {'name': 'hp'}},
+              {'base_stat': 55, 'stat': {'name': 'attack'}},
+              {'base_stat': 40, 'stat': {'name': 'defense'}},
+              {'base_stat': 90, 'stat': {'name': 'speed'}},
+            ],
+            'types': [
+              {'slot': 1, 'type': {'name': 'electric'}},
+            ],
+          });
+        case '/api/PokemonEstado':
+          estado = jsonDecode(request.body) as Map<String, dynamic>;
+          return _json({}, 201);
+      }
+      fail('Llamada inesperada: ${request.url}');
     });
 
-    await api.addToCollection(25, nombre: 'pikachu');
+    final id = await api.addToCollection(25, nombre: 'pikachu', idPokeball: 3);
 
-    expect(cuerpo, {'idUsuario': 'user-1', 'idPokemon': 25, 'nombre': 'pikachu'});
+    expect(id, 9);
+    expect(pokemonUser, {'idUsuario': 'user-1', 'idPokemon': 25, 'nombre': 'pikachu'});
+    expect(estado['idPokemonUser'], 9);
+    expect(estado['vidaTotal'], 35);
+    expect(estado['vidaActual'], 35);
+    expect(estado['estado'], 1);
+    expect(estado['idPokeball'], 3);
+    expect(estado['tipoPrimario'], 'electric');
+    expect(estado.containsKey('tipoSecundario'), isFalse);
+    expect(estado['urlTrasera'], endsWith('/back/25.png'));
   });
 
   test('TrainerController avisa de cada captura', () {

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:pokeclase20263/snap/game/gallery/gallery_repository.dart';
 
@@ -15,8 +16,22 @@ class GalleryView extends StatelessWidget {
       body: ValueListenableBuilder<List<File>>(
         valueListenable: GalleryRepository.instance.images,
         builder: (context, files, _) {
+          if (kIsWeb) {
+            //las fotos se guardan en carpetas del teléfono, que no existen en el navegador
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(32),
+                child: Text(
+                  'El álbum de fotos funciona en la app del celular.\nEn el navegador las fotos no se guardan.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
           if (files.isEmpty) {
-            return const Center(child: Text('Aún no hay capturas'),);
+            return const Center(
+              child: Text('Aún no hay fotos.\nToma algunas en el minijuego Snap.', textAlign: TextAlign.center),
+            );
           }
 
           return GridView.builder(

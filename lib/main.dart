@@ -2,6 +2,7 @@
 ES LA VISTA DE LA INTERFAZ DE LA POKEAPI
 */
 import 'package:pokeclase20263/services/center_api.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 //import 'package:flutter/widgets.dart';
 import 'package:pokeclase20263/minijuegos/batalla/batalla_screen.dart';
@@ -16,7 +17,15 @@ final appNavigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await GalleryRepository.instance.init(); //álbum de fotos del minijuego Snap
+  // Álbum de fotos del minijuego Snap: usa carpetas del teléfono, que no
+  // existen en web. Si falla, la app arranca igual (solo el álbum queda vacío).
+  if (!kIsWeb) {
+    try {
+      await GalleryRepository.instance.init();
+    } catch (e) {
+      debugPrint('Snap: no se pudo abrir el álbum: $e');
+    }
+  }
   runApp(const AppState());
 }
 

@@ -117,15 +117,92 @@ class CenterApi {
   /// Id del usuario (AspNetUsers.Id) sacado del token del login.
   String? get userId => token == null ? null : AuthService.userIdFromToken(token!);
 
-  /// Guarda un Pokémon en la colección del usuario (lo usa el minijuego Captura).
-  Future<void> addToCollection(int idPokemon, {String? nombre}) async {
+  /// Id de la Poké Ball normal en el catálogo /api/Item (2 Ultra, 3 Super, 4 Poké).
+  static const int pokeBallItemId = 4;
+
+  /// Guarda un Pokémon en la colección del usuario (lo usa el minijuego Captura)
+  /// junto con su estado, para que se pueda usar en Batalla, Centro y Tamagotchi.
+  /// Devuelve el id del PokemonUser creado.
+  Future<int> addToCollection(
+    int idPokemon, {
+    String? nombre,
+    int idPokeball = pokeBallItemId,
+  }) async {
     final id = userId;
     if (id == null) throw const ApiException(401, 'Inicia sesión para guardar tus capturas.');
-    await request('/api/PokemonUser', method: 'POST', body: {
+    final creado = await request('/api/PokemonUser', method: 'POST', body: {
       'idUsuario': id,
       'idPokemon': idPokemon,
       if (nombre != null) 'nombre': nombre,
     });
+    final idPokemonUser = (creado as Map)['id'] as int;
+    await createEstado(idPokemonUser, idPokemon, idPokeball: idPokeball);
+    return idPokemonUser;
+  }
+
+  /// Crea el estado de un Pokémon (vida 0-100, tipos, stats y sprites). Sin él,
+  /// el Pokémon no se puede adoptar, curar, intercambiar ni usar en batalla.
+  Future<void> createEstado(
+    int idPokemonUser,
+    int idPokemon, {
+    int idPokeball = pokeBallItemId,
+  }) async {
+    final datos = await _pokeApiPokemon(idPokemon);
+    int stat(String nombre) {
+      for (final s in datos['stats'] as List) {
+        if (s['stat']['name'] == nombre) return s['base_stat'] as int;
+      }
+      return 50;
+    }
+
+    final tipos = [...datos['types'] as List]
+      ..sort((a, b) => (a['slot'] as int).compareTo(b['slot'] as int));
+    final vida = stat('hp').clamp(1, 100); // la vida en la BD va de 0 a 100
+    const sprites = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+
+    await request('/api/PokemonEstado', method: 'POST', body: {
+      'idPokemonUser': idPokemonUser,
+      'vidaTotal': vida,
+      'vidaActual': vida,
+      'estado': 1, // 1 = Sano (tabla Estados)
+      'idPokeball': idPokeball,
+      'ataqueBase': stat('attack'),
+      'defensaBase': stat('defense'),
+      'velocidadBase': stat('speed'),
+      'tipoPrimario': tipos.first['type']['name'],
+      if (tipos.length > 1) 'tipoSecundario': tipos[1]['type']['name'],
+      'urlFrontal': '$sprites/$idPokemon.png',
+      'urlTrasera': '$sprites/back/$idPokemon.png',
+    });
+  }
+
+  /// Crea el estado de los Pokémon del usuario que no lo tengan (por ejemplo,
+  /// los guardados antes de este arreglo). Se llama después del login.
+  Future<void> completarEstados() async {
+    for (final p in await pokemon()) {
+      if (p['estado'] != null || p['vidaTotal'] != null) continue;
+      try {
+        await createEstado(p['id'] as int, p['idPokemon'] as int);
+      } catch (_) {
+        // Si uno falla, se intenta de nuevo en el próximo login.
+      }
+    }
+  }
+
+  /// Datos de un Pokémon en la PokeAPI pública.
+  Future<Map<String, dynamic>> _pokeApiPokemon(int idPokemon) async {
+    final http.Response response;
+    try {
+      response = await _client
+          .get(Uri.https('pokeapi.co', '/api/v2/pokemon/$idPokemon'))
+          .timeout(const Duration(seconds: 25));
+    } catch (_) {
+      throw const ApiException(0, 'No se pudo consultar la PokeAPI.');
+    }
+    if (response.statusCode != 200) {
+      throw ApiException(response.statusCode, 'La PokeAPI no tiene el Pokémon #$idPokemon.');
+    }
+    return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
   Future<List<Map<String, dynamic>>> trades() async =>

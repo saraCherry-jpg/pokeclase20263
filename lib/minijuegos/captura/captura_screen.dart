@@ -23,6 +23,7 @@ import 'controllers/field_controller.dart';
 import 'controllers/game_controller.dart';
 import 'controllers/safari_controller.dart';
 import 'controllers/trainer_controller.dart';
+import 'models/poke_ball.dart';
 import 'game3d/render/scene_renderer.dart';
 import 'services/image_bytes_service.dart';
 import 'services/poke_api_service.dart';
@@ -115,6 +116,12 @@ class _CapturaScreenState extends State<CapturaScreen> {
       await CenterApi.instance.addToCollection(
         captura.pokemon.id,
         nombre: captura.pokemon.name,
+        // Id de la bola en el catálogo /api/Item del backend
+        idPokeball: switch (captura.ball) {
+          PokeBallType.poke => 4,
+          PokeBallType.great => 3,
+          PokeBallType.ultra => 2,
+        },
       );
     } catch (e) {
       debugPrint('Captura: no se pudo guardar en la colección: $e');

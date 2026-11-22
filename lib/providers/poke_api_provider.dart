@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:pokeclase20263/services/center_api.dart';
 import 'package:flutter/material.dart';
@@ -114,6 +115,8 @@ class AuthProvider extends ChangeNotifier {
         token = loginResponse.token;
         CenterApi.instance.token = token;
         CenterApi.instance.userName = userName;
+        // En segundo plano: da vida/estado a los Pokémon que no lo tengan
+        unawaited(CenterApi.instance.completarEstados().catchError((_) {}));
         cargando = false;
         notifyListeners();
         return true;

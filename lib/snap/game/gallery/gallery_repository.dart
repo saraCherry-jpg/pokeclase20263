@@ -57,7 +57,7 @@ class GalleryRepository {
     } catch (error) {
       debugPrint("No se pudo borrar ${file.path}: error");
     }
-    images.value = images.value.where((file) => file.path != file.path).toList();
+    images.value = images.value.where((f) => f.path != file.path).toList();
   }
 
   String? get directoryPath => _dir?.path;
