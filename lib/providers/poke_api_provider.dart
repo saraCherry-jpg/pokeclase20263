@@ -31,26 +31,25 @@ class PokeApiProvider extends ChangeNotifier {
   }
 
 
-
    //_______________________ Metodo para ver el Tamagotchi (CONSULTAS) ___________________
-  final String _tamagotchiBaseUrl = 'BackPokemon.somee.com'; //Es donde se encuentra los endpoints
+  final String _tamagotchiBaseUrl = 'backpokemon.runasp.net'; //Es el Servidor por trabajar
 
   Future<http.Response> getTamagotchi(String token) async {
-    final url = Uri.http(_tamagotchiBaseUrl, '/api/tamagotchi'); //es el endpoint
+    final url = Uri.https(_tamagotchiBaseUrl, '/api/tamagotchi'); //es el endpoint
     final response = await http.get(url, headers: {'Authorization': 'Bearer $token'});
     return response;
   }
 
 
   Future<http.Response> getTamagotchiById(int id, String token) async {
-    final url = Uri.http(_tamagotchiBaseUrl, '/api/tamagotchi/$id');
+    final url = Uri.https(_tamagotchiBaseUrl, '/api/tamagotchi/$id');
     final response = await http.get(url, headers: {'Authorization': 'Bearer $token'});
     return response;
   }
 
 
   Future<http.Response> adoptarTamagotchi(int idPokemonUser, String token) async {
-    final url = Uri.http(_tamagotchiBaseUrl, '/api/tamagotchi');
+    final url = Uri.https(_tamagotchiBaseUrl, '/api/tamagotchi');
     final response = await http.post(
       url,
       headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
@@ -61,7 +60,7 @@ class PokeApiProvider extends ChangeNotifier {
 
 
   Future<http.Response> realizarActividadTamagotchi(int id, String tipo, String token) async {
-    final url = Uri.http(_tamagotchiBaseUrl, '/api/tamagotchi/$id/actividad');
+    final url = Uri.https(_tamagotchiBaseUrl, '/api/tamagotchi/$id/actividad');
     final response = await http.post(
       url,
       headers: {'Authorization': 'Bearer $token','Content-Type': 'application/json'},
@@ -73,7 +72,7 @@ class PokeApiProvider extends ChangeNotifier {
 
 
   Future<http.Response> liberarTamagotchi(int id, String token) async {
-    final url = Uri.http(_tamagotchiBaseUrl, '/api/tamagotchi/$id');
+    final url = Uri.https(_tamagotchiBaseUrl, '/api/tamagotchi/$id');
     final response = await http.delete(url, headers: {'Authorization': 'Bearer $token'});
     return response;
 
@@ -82,8 +81,6 @@ class PokeApiProvider extends ChangeNotifier {
 
   
 }
-  //getTamagotchis(String token) {}
-
 
 
 
@@ -94,7 +91,7 @@ class AuthProvider extends ChangeNotifier {
   String? error;
 
 
-  final String _baseUrl = 'BackPokemon.somee.com'; //es el servidor donde esta subido el backend
+  final String _baseUrl = 'backpokemon.runasp.net'; //es el servidor donde esta subido el backend
 
   //_____________ Metodo para permitir el acceso ___________
   Future<bool> login(String userName, String password) async {
@@ -103,7 +100,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners(); //notifica
 
     try{
-      final url = Uri.http(_baseUrl, '/api/Auth/login'); //aqui es.. no es https
+      final url = Uri.https(_baseUrl, '/api/Auth/login'); //aqui es.. no es http
       final response = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
@@ -142,7 +139,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try{
-      final url = Uri.http(_baseUrl, 'api/Auth/register');
+      final url = Uri.https(_baseUrl, 'api/Auth/register');
       final response = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
