@@ -5,6 +5,8 @@ a) Captura
 b) Batalla
 c) Tamagotchi
 d) Centro Pokemon
+e)galería
+f)
 
  */
 
@@ -121,6 +123,8 @@ class MinijuegoScreen extends StatelessWidget {
                   MaterialPageRoute(builder: (_) => const PokemonCenterScreen())),
               ),
 
+
+              // _____________________ OPCION 5: Capturas de pantalla ________________
               const SizedBox(height: 16),
               MenuCard(
                 horizontal: true,
@@ -133,6 +137,8 @@ class MinijuegoScreen extends StatelessWidget {
                 )
               ),
 
+
+              // _____________________ OPCION 6: Galería  ________________
               const SizedBox(height: 16),
               MenuCard(
                 horizontal: true,

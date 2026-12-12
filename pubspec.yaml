@@ -54,6 +54,8 @@ flutter:
     - assets/images/poke_center/characters/
     # Snap
     - assets/data/
+    #Tamagotchi
+    - assets/sounds/tamagotchi/
 
   fonts:
     # Centro Pokemon

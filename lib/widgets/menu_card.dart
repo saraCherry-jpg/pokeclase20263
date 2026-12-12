@@ -98,6 +98,7 @@ class MenuCard extends StatelessWidget {
 
 
 //______________________ Nueva clase pantalla temporal: seleciones que aun no existe __________________
+//Nota: Eso permitirá que no bote errores... mas a futuro será actualizable 
 class ProximamenteScreen extends StatelessWidget {
   final String titulo;
   final IconData icono;

@@ -131,12 +131,27 @@ class DashboardScreen extends StatelessWidget {
 
 
                       
-                      //Minijuegos (Opciones: Capturas, Batallas y Tamagotchi)
+                      //Minijuegos (Opciones: Capturas, Batallas, Tamagotchi, etc....)
                       MenuCard(
                         icono: Icons.sports_esports_rounded,
                         titulo: 'Minijuegos',
                         subtitulo: 'Captura, batalla y más',
                         onTap: () => _ir(context, const MinijuegoScreen()), //Lista de los minijuegos (llama el metodo/ clase)
+                      ),
+
+
+                      //Creditos: Se hara una screen al final de corregir todo lo tedioso del codigo y más el del Tamagotchi que deje siempre al final
+                      MenuCard(
+                        icono: Icons.groups_rounded,
+                        titulo: 'Créditos',
+                        subtitulo: 'Participación de los desarrolladores',
+                        onTap: () => _ir(
+                          context, 
+                          const ProximamenteScreen(
+                            titulo: 'Créditos',
+                            icono: Icons.groups_rounded,
+                          ),
+                        ), //Lista de los minijuegos (llama el metodo/ clase)
                       ),
                       
 

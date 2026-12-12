@@ -5,6 +5,10 @@ para que muestre a los pokemones con sus decripciones/ caracteristicas y sonido 
 
 objetivo: Lo que crea que sea necesario para mostrar la vista y datos
 LA DIFERENCIA va ser la interfaz () - lo que se aplico es estetica de pokedex con un fondo animado
+
+Actualizaciones:
+tendrá un boton para navegar al tamagotchi
+
 */
 
 //Librerias
@@ -54,9 +58,10 @@ const Map<String, Color> KTypeColors = { //Map : es un diccionario que traduce |
 class PokemonDetailScreen extends StatefulWidget { //StatelessWidget: aplica para cuando jalas datos
   final int pokemonId;
   final String pokemonName;
+  final Widget? accionExtra; // null = pantalla normal de la pokedex
 
   //constructor
-  const PokemonDetailScreen({super.key, required this.pokemonId, required this.pokemonName});
+  const PokemonDetailScreen({super.key, required this.pokemonId, required this.pokemonName, this.accionExtra});
 
   @override
   State<PokemonDetailScreen> createState() => _PokemonDetailScreenState();
@@ -368,6 +373,20 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> with SingleTi
                       label: const Text('Reproducir cry'),
                   ),
                 ),
+
+                //Boton extra del Tamagotchi
+                if(widget.accionExtra != null) ...[
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: widget.accionExtra!,
+                    
+
+                  ),
+                ],
+                
+
+
               ],
             ),
           ),
